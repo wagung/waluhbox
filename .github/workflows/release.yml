@@ -62,8 +62,18 @@ jobs:
           Copy-Item LICENSE, README.md $pkgDir/
 
           Compress-Archive -Path "$pkgDir/*" -DestinationPath $zipPath -Force
-          $hash = (Get-FileHash $zipPath -Algorithm SHA256).Hash
-          "$hash  WaluhBox-$tag-Windows-x64.zip" | Out-File -Encoding ascii dist/SHA256SUMS.txt
+
+          # Build Inno Setup Windows Installer (.exe)
+          $ver = $tag.TrimStart('v')
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (Test-Path $iscc) {
+            & $iscc "/DMyAppVersion=$ver" "/DStageDir=$pkgDir" "/DOutputDir=dist" "installer/WaluhBox.iss"
+          }
+
+          Get-ChildItem dist -Include *.zip,*.exe -File | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
+            "$h  $($_.Name)"
+          } | Out-File -Encoding ascii dist/SHA256SUMS.txt
           "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Publish GitHub Release
@@ -95,4 +105,5 @@ jobs:
             Dikembangkan oleh **Wahyu Agung S** (`wagungs@gmail.com`) — [Planetkode.com](https://planetkode.com) | Lisensi **GNU GPLv3**
           files: |
             dist/WaluhBox-*.zip
+            dist/WaluhBox-Setup-*.exe
             dist/SHA256SUMS.txt

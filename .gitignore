@@ -1,6 +1,7 @@
 # Build outputs & bundled runtime binaries (do not commit!)
 build/
 build_*/
+installer_output/
 out/
 dist/
 cmake-build-*/
