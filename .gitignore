@@ -1,0 +1,50 @@
+# Build outputs & bundled runtime binaries (do not commit!)
+build/
+build_*/
+out/
+dist/
+cmake-build-*/
+CMakeUserPresets.json
+
+# Compiled artifacts (except tracked portable release build)
+*.exe
+*.dll
+*.lib
+*.a
+*.o
+*.obj
+*.res
+*.pdb
+*.ilk
+*.exp
+!release/
+!release/WaluhBox-win64/
+!release/WaluhBox-win64/**
+
+# Virtual machine disks, images, & recordings
+*.qcow2
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+*.ova
+*.ovf
+*.iso
+*.img
+*.raw
+*.mp4
+*.avi
+*.webm
+*.mkv
+*.ogv
+
+# IDE & editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln
+*.vcxproj*
+.DS_Store
+Thumbs.db

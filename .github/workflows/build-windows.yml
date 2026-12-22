@@ -1,0 +1,58 @@
+name: Build WaluhBox (Windows x64)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Qt 6 (MinGW 64-bit)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.2'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_mingw'
+          install-deps: 'false'
+          tools: 'tools_mingw,tools_cmake,tools_ninja'
+
+      - name: Configure CMake
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G Ninja `
+            "-DCMAKE_BUILD_TYPE=Release" `
+            "-DCMAKE_PREFIX_PATH=${{ env.Qt6_DIR }}"
+
+      - name: Build WaluhBox
+        shell: pwsh
+        run: |
+          cmake --build build --config Release
+
+      - name: Package Portable Artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/WaluhBox | Out-Null
+          Copy-Item build/WaluhBox.exe dist/WaluhBox/
+          Copy-Item build/*.dll dist/WaluhBox/
+          foreach ($dir in @('generic','iconengines','imageformats','networkinformation','platforms','styles','tls')) {
+            if (Test-Path "build/$dir") {
+              Copy-Item -Recurse "build/$dir" "dist/WaluhBox/$dir"
+            }
+          }
+          Copy-Item LICENSE, README.md dist/WaluhBox/
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WaluhBox-Windows-x64
+          path: dist/WaluhBox
+          retention-days: 14

@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file alias="waluhbox.png">waluhbox.png</file>
+    </qresource>
+</RCC>
