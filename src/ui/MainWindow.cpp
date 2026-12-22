@@ -570,7 +570,7 @@ void MainWindow::onAbout() {
     QMessageBox::about(
         this,
         tr("About WaluhBox"),
-        tr("<h3>WaluhBox 1.0</h3>"
+        tr("<h3>WaluhBox v1.0.0</h3>"
            "<p>Aplikasi Desktop Manager bergaya VirtualBox untuk membungkus <b>QEMU/WHPX</b> di Windows.</p>"
            "<ul>"
            "<li>Dibangun dengan <b>Qt 6 / C++20</b></li>"

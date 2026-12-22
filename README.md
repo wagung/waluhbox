@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Version-v1.0.0-0b5cab?style=flat-square" alt="Version v1.0.0" />
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?style=flat-square&logo=windows" alt="Windows" />
   <img src="https://img.shields.io/badge/Framework-Qt%206%20%2F%20C%2B%2B20-41CD52?style=flat-square&logo=qt" alt="Qt6 C++20" />
   <img src="https://img.shields.io/badge/Hypervisor-QEMU%20%2F%20WHPX-FF6600?style=flat-square" alt="QEMU WHPX" />

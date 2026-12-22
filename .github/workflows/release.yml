@@ -1,0 +1,98 @@
+name: Publish GitHub Release (Windows x64)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Qt 6 (MinGW 64-bit)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.2'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_mingw'
+          install-deps: 'false'
+          tools: 'tools_mingw,tools_cmake,tools_ninja'
+
+      - name: Configure CMake
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G Ninja `
+            "-DCMAKE_BUILD_TYPE=Release" `
+            "-DCMAKE_PREFIX_PATH=${{ env.Qt6_DIR }}"
+
+      - name: Build WaluhBox
+        shell: pwsh
+        run: |
+          cmake --build build --config Release
+
+      - name: Package Portable ZIP & Checksum
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $pkgDir = "dist/WaluhBox-$tag-Windows-x64"
+          $zipPath = "dist/WaluhBox-$tag-Windows-x64.zip"
+
+          New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
+          Copy-Item build/WaluhBox.exe $pkgDir/
+          Copy-Item build/*.dll $pkgDir/
+          foreach ($dir in @('generic','iconengines','imageformats','networkinformation','platforms','styles','tls')) {
+            if (Test-Path "build/$dir") {
+              Copy-Item -Recurse "build/$dir" "$pkgDir/$dir"
+            }
+          }
+          Copy-Item LICENSE, README.md $pkgDir/
+
+          Compress-Archive -Path "$pkgDir/*" -DestinationPath $zipPath -Force
+          $hash = (Get-FileHash $zipPath -Algorithm SHA256).Hash
+          "$hash  WaluhBox-$tag-Windows-x64.zip" | Out-File -Encoding ascii dist/SHA256SUMS.txt
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: WaluhBox ${{ env.RELEASE_TAG }} (Windows x64)
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          body: |
+            ## WaluhBox ${{ env.RELEASE_TAG }} — QEMU/WHPX Desktop Virtualization Manager
+
+            ### Fitur Utama
+            - Deteksi & penegakan wajib **Windows Hypervisor Platform (WHPX)**
+            - Antarmuka desktop bergaya **VirtualBox** (Qt 6 / C++20) dengan **Live VM Preview**
+            - Komunikasi penuh **QMP (QEMU Machine Protocol)** + **QMP Console** interaktif
+            - **Built-in VM Console (RFB/VNC)** dengan **Record Video** (`.mp4` native Windows Media Foundation, `.avi` open-source built-in, `.webm`/`.mkv`/`.ogv` via FFmpeg) & **Screenshot**
+            - **Import `.ova`** & **Migrasi VirtualBox (`.vbox`/`.vdi`) / VMware Workstation (`.vmx`/`.vmdk`)**
+            - **Multi-NIC**, **Bridged Adapter (TAP-Windows)**, dan **Live Network Hot-Plug via QMP**
+            - Pemilihan bertingkat **Jenis OS & Varian Distribusi** (Windows, Linux, BSD, Other)
+
+            ### Cara Menjalankan
+            1. Ekstrak `WaluhBox-${{ env.RELEASE_TAG }}-Windows-x64.zip`.
+            2. Pastikan **QEMU untuk Windows** terpasang (atau letakkan folder `qemu\` di sebelah `WaluhBox.exe`).
+            3. Jalankan `WaluhBox.exe`.
+
+            ---
+            Dikembangkan oleh **Wahyu Agung S** (`wagungs@gmail.com`) — [Planetkode.com](https://planetkode.com) | Lisensi **GNU GPLv3**
+          files: |
+            dist/WaluhBox-*.zip
+            dist/SHA256SUMS.txt
